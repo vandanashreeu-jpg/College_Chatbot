@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Enquiry Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff, #bfdbfe);
+            text-align: center;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #123c69;
+            font-size: 30px;
+        }
+
+        input {
+            padding: 12px;
+            width: 300px;
+            border-radius: 8px;
+            border: 1px solid #b8c7e0;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: #123c69;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #0b2545;
+        }
+
+        #reply, #history {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 400px;
+            box-shadow: 0 2px 8px #aaa;
+        }
+
+        #reply {
+            color: green;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>AI-Based College Enquiry Chatbot</h1>
+
+    <div style="background:white;padding:20px;margin:20px auto;width:350px;border-radius:15px;box-shadow:0 4px 10px #aaa;">
+        <h2>College Assistant 🤖</h2>
+        <p>Welcome! Ask me anything about our college.</p>
+    </div>
+
+    <input type="text" id="question"
+    placeholder="Ask your question..."
+    onkeydown="if(event.key==='Enter') sendMessage()">
+
+    <br><br>
+
+    <button onclick="sendMessage()">Send</button>
+
+    <button onclick="showHistory()">Show History</button>
+
+    <button onclick="clearChat()">Clear</button>
+
+    <p id="reply"></p>
+
+    <h3>Chat History</h3>
+
+    <div id="history" style="display:none;text-align:left;">
+    </div>
+
+    <script>
+
+        function sendMessage() {
+            let question = document.getElementById("question").value.trim();
+
+            if (question === "") {
+                return;
+            }
+
+            fetch("/ask", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({question: question})
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("reply").innerText = data.answer;
+
+                let time = new Date().toLocaleTimeString();
+
+                document.getElementById("history").innerHTML +=
+                    "<p><b>You:</b> " + question + "</p>" +
+                    "<p><b>Bot:</b> " + data.answer + "</p>" +
+                    "<small>Time: " + time + "</small><hr>";
+
+                document.getElementById("question").value = "";
+            })
+            .catch(error => {
+                document.getElementById("reply").innerText =
+                    "Unable to connect. Please try again.";
+            });
+        }
+
+        function showHistory() {
+            document.getElementById("history").style.display = "block";
+        }
+
+        function clearChat() {
+            document.getElementById("question").value = "";
+            document.getElementById("reply").innerText = "";
+            document.getElementById("history").innerHTML = "";
+        }
+
+    </script>
+
+</body>
+</html>
